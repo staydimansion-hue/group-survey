@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>스테이디멘션 단체 이용 만족도 설문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
+<style>
+:root {
+  --page: #f6f2e6; --card: #ffffff; --ink: #1f1a16; --ink70: #5b5249; --ink40: #a39a87;
+  --rule: #e9e1cd; --accent: #c1633c; --accent-soft: #f6e6dc;
+  --body: "Noto Sans KR", system-ui, -apple-system, sans-serif; --latin: "Jost", "Noto Sans KR", sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.7 var(--body); word-break: keep-all; overflow-wrap: anywhere; }
+.wrap { max-width: 680px; margin: 0 auto; padding: 0 20px 64px; }
+header { padding: 48px 0 24px; }
+.brand { font: 500 13px/1 var(--latin); letter-spacing: .18em; margin: 0 0 28px; }
+.eyebrow { font: 500 12px/1 var(--latin); letter-spacing: .16em; color: var(--accent); margin: 0 0 12px; }
+h1 { font-size: clamp(26px, 6vw, 34px); line-height: 1.3; font-weight: 500; margin: 0; }
+.lead { margin: 16px 0 0; color: var(--ink70); }
+.meta { margin: 18px 0 0; padding: 14px 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; font-size: 14px; color: var(--ink70); }
+.meta b { font-weight: 500; color: var(--ink); }
+form { display: grid; gap: 14px; }
+fieldset { margin: 0; padding: 22px 20px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; }
+legend { padding: 0; float: left; width: 100%; font-weight: 500; margin-bottom: 14px; }
+legend .no { font-family: var(--latin); color: var(--accent); margin-right: 8px; }
+.opts { clear: both; display: grid; gap: 8px; }
+.opt { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
+.opt input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex: none; }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.opt input[type=text] { width: auto; flex: 1; min-height: 34px; height: 34px; }
+.section { font: 500 12px/1 var(--latin); letter-spacing: .16em; color: var(--ink40); margin: 18px 0 2px; }
+textarea, input[type=text] { width: 100%; padding: 11px 13px; border: 1px solid var(--rule); border-radius: 6px; font: 400 16px/1.6 var(--body); color: var(--ink); background: #fff; }
+textarea { clear: both; display: block; min-height: 130px; resize: vertical; }
+textarea:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { clear: both; color: var(--ink70); font-size: 13px; margin: -6px 0 10px; }
+.missing { border-color: var(--accent); }
+.err { color: var(--accent); font-size: 14px; min-height: 22px; margin: 4px 0 0; }
+button { width: 100%; min-height: 54px; border: 0; border-radius: 6px; background: var(--ink); color: var(--page); font: 500 16px var(--body); cursor: pointer; }
+button[disabled] { opacity: .5; cursor: default; }
+.done { display: none; text-align: center; padding: 64px 20px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; }
+.done h2 { font-size: 22px; font-weight: 500; margin: 0 0 12px; }
+.done p { color: var(--ink70); margin: 0; }
+footer { margin-top: 32px; color: var(--ink40); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="brand">STAY DIMANSION</p>
+    <p class="eyebrow">GROUP STAY SURVEY</p>
+    <h1>단체 이용 만족도 설문</h1>
+    <p class="lead">스테이디멘션을 이용해 주셔서 감사합니다. 다음 프로그램을 더 잘 준비하고자 의견을 여쭙니다. 응답에는 5분 정도 걸리며, 답변은 서비스 개선에만 사용합니다. 참가자분들께 들으신 의견이 있다면 함께 반영해 주세요.</p>
+    <div class="meta"><b id="groupName">인하대학교 국제교류처</b> · <span id="stayRange">2026년 12월 13일~19일 (6박)</span></div>
+  </header>
+
+  <form id="f" novalidate>
+    <p class="section">객관식</p>
+  </form>
+
+  <div class="done" id="done">
+    <h2>소중한 의견 감사합니다</h2>
+    <p>다음 방문 때 더 나은 모습으로 맞이하겠습니다.</p>
+  </div>
+  <footer>스테이디멘션 · 인천광역시 미추홀구 인주대로131번길 6</footer>
+</div>
+
+<script>
+var CONFIG = {
+  // 배포용 파일(deploy/index.html)에만 Apps Script 웹앱 /exec 주소를 넣는다. 비워 두면 미리보기 모드.
+  API_URL: "https://script.google.com/macros/s/AKfycbw-0EQK5Kng3-wdFmhu5pN-EdkwVp2UzoQOIRRcbBDQLbIc2Aput_FGVlCiQwRFGg--/exec"
+};
+
+var SCALE = ["매우 만족", "만족", "보통", "불만족", "매우 불만족"];
+var Q = [
+  { t: "이번 단체 숙박에 전반적으로 얼마나 만족하셨나요?", o: SCALE },
+  { t: "예약과 행정 처리는 어떠셨나요?", h: "문의 응답 속도, 견적서·거래명세서·세금계산서 발행", o: SCALE },
+  { t: "입실 전 이용 안내를 참가자들이 이해하기 쉬웠나요?", h: "체크인 방법, 와이파이, 편의시설 위치, 매너타임", o: ["매우 쉬웠다", "쉬웠다", "보통이다", "어려웠다", "매우 어려웠다"] },
+  { t: "입실했을 때 객실 청결 상태는 어떠셨나요?", o: SCALE },
+  { t: "숙박 중 관리는 어떠셨나요?", h: "중간 객실 정리, 쓰레기 수거, 수건·휴지 보충", o: SCALE },
+  { t: "잠자리는 편안하셨나요?", h: "침구, 토퍼, 난방, 소음", o: ["매우 편안했다", "편안했다", "보통이다", "불편했다", "매우 불편했다"] },
+  { t: "공용 공간과 편의시설은 어떠셨나요?", h: "5층 라운지 커피·라면, 정수기, 1층 스마트 사물함", o: ["매우 만족", "만족", "보통", "불만족", "이용하지 않음"] },
+  { t: "숙박 중 요청이나 불편 사항을 말씀하셨을 때 처리 속도와 응대는 어떠셨나요?", o: ["매우 만족", "만족", "보통", "불만족", "요청한 적 없음"] },
+  { t: "스테이디멘션을 선택하신 가장 큰 이유는 무엇인가요?", h: "하나만 골라 주세요", o: ["가격", "인하대와 가까운 위치", "전 객실을 단독으로 쓸 수 있음", "개인실과 도미토리를 섞은 객실 구성", "기타"], other: true },
+  { t: "다음 단체 프로그램 때 다시 이용하실 의향이 있다면, 예정 시기는 언제인가요?", o: ["2027년 상반기", "2027년 여름방학", "2027년 겨울방학", "의향은 있으나 시기 미정", "이용 계획 없음"] },
+  { t: "숙박 중 가장 좋았던 점과 가장 불편했던 점을 적어 주세요.", open: true },
+  { t: "다음 프로그램을 위해 스테이디멘션에 바라는 점을 적어 주세요.", h: "함께 이용하면 좋을 다른 부서나 기관이 있다면 알려 주셔도 좋습니다.", open: true }
+];
+
+var params = new URLSearchParams(location.search);
+var GROUP = params.get("g") || "인하대학교 국제교류처";
+var STAY = params.get("s") || "2026년 12월 13일~19일 (6박)";
+document.getElementById("groupName").textContent = GROUP;
+document.getElementById("stayRange").textContent = STAY;
+
+var form = document.getElementById("f");
+Q.forEach(function (q, i) {
+  var n = i + 1;
+  if (n === 11) { var s = document.createElement("p"); s.className = "section"; s.textContent = "주관식"; form.appendChild(s); }
+  var fs = document.createElement("fieldset");
+  fs.id = "fs" + n;
+  var lg = document.createElement("legend");
+  lg.innerHTML = '<span class="no">' + String(n).padStart(2, "0") + "</span>";
+  lg.appendChild(document.createTextNode(q.t));
+  fs.appendChild(lg);
+  if (q.h) { var h = document.createElement("p"); h.className = "hint"; h.textContent = q.h; fs.appendChild(h); }
+  if (q.open) {
+    var ta = document.createElement("textarea"); ta.name = "q" + n; ta.maxLength = 2000; ta.placeholder = "자유롭게 적어 주세요"; fs.appendChild(ta);
+  } else {
+    var box = document.createElement("div"); box.className = "opts";
+    q.o.forEach(function (label, k) {
+      var l = document.createElement("label"); l.className = "opt";
+      var r = document.createElement("input"); r.type = "radio"; r.name = "q" + n; r.value = label;
+      l.appendChild(r); l.appendChild(document.createTextNode(label));
+      if (q.other && k === q.o.length - 1) {
+        var t = document.createElement("input"); t.type = "text"; t.id = "q" + n + "other"; t.maxLength = 60; t.placeholder = "직접 적어 주세요";
+        t.addEventListener("focus", function () { r.checked = true; });
+        l.appendChild(t);
+      }
+      box.appendChild(l);
+    });
+    fs.appendChild(box);
+  }
+  form.appendChild(fs);
+});
+
+var nameBox = document.createElement("fieldset");
+nameBox.innerHTML = '<legend>응답자 성함 <span style="color:var(--ink40);font-weight:400;font-size:13px">(선택)</span></legend>';
+var nameIn = document.createElement("input"); nameIn.type = "text"; nameIn.name = "name"; nameIn.maxLength = 40; nameIn.style.clear = "both";
+nameBox.appendChild(nameIn);
+form.appendChild(nameBox);
+
+var err = document.createElement("p"); err.className = "err"; err.setAttribute("role", "alert");
+var btn = document.createElement("button"); btn.type = "submit"; btn.textContent = "설문 제출하기";
+form.appendChild(err); form.appendChild(btn);
+
+form.addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  err.textContent = "";
+  var d = { group: GROUP, stay: STAY, name: nameIn.value.trim() };
+  var firstMissing = null;
+  Q.forEach(function (q, i) {
+    var n = i + 1, fs = document.getElementById("fs" + n);
+    if (q.open) { d["q" + n] = form.elements["q" + n].value.trim(); return; }
+    var c = form.querySelector('input[name="q' + n + '"]:checked');
+    fs.classList.toggle("missing", !c);
+    if (!c && !firstMissing) firstMissing = fs;
+    var v = c ? c.value : "";
+    if (c && q.other && v === "기타") { var o = document.getElementById("q" + n + "other").value.trim(); if (o) v = "기타: " + o; }
+    d["q" + n] = v;
+  });
+  if (firstMissing) {
+    err.textContent = "객관식 문항을 모두 골라 주세요.";
+    firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  btn.disabled = true; btn.textContent = "보내는 중…";
+  var done = function () { form.style.display = "none"; document.getElementById("done").style.display = "block"; window.scrollTo(0, 0); };
+  if (!CONFIG.API_URL) { console.log("미리보기 모드", d); done(); return; }
+  fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) { if (res.ok) done(); else throw new Error(res.error || ""); })
+    .catch(function (e) {
+      btn.disabled = false; btn.textContent = "설문 제출하기";
+      err.textContent = e.message || "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+    });
+});
+</script>
+</body>
+</html>
