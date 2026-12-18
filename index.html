@@ -129,10 +129,19 @@ Q.forEach(function (q, i) {
   form.appendChild(fs);
 });
 
-var nameBox = document.createElement("fieldset");
-nameBox.innerHTML = '<legend>응답자 성함 <span style="color:var(--ink40);font-weight:400;font-size:13px">(선택)</span></legend>';
-var nameIn = document.createElement("input"); nameIn.type = "text"; nameIn.name = "name"; nameIn.maxLength = 40; nameIn.style.clear = "both";
-nameBox.appendChild(nameIn);
+// 인솔자 정보는 필수(2026-12-18 사용자: 연락처·성함·직함을 다 받을 것). 시트의 '응답자' 칸(40자)에 "성함 / 직함 / 연락처"로 함께 저장한다
+var nameBox = document.createElement("fieldset"); nameBox.id = "fsWho";
+nameBox.innerHTML = '<legend>인솔자 정보 <span style="color:var(--accent);font-weight:400;font-size:13px">(필수)</span></legend>';
+var mk = function (label, max, type, ph, mode) {
+  var w = document.createElement("label"); w.style.display = "block"; w.style.margin = "0 0 12px";
+  w.innerHTML = '<span style="display:block;font-size:14px;color:var(--ink60);margin:0 0 6px">' + label + '</span>';
+  var i = document.createElement("input"); i.type = type; i.maxLength = max; i.placeholder = ph; i.required = true; if (mode) i.inputMode = mode;
+  if (type === "tel") { i.style.cssText = "width:100%;padding:11px 13px;border:1px solid var(--rule);border-radius:6px;font:400 16px/1.6 var(--body);color:var(--ink);background:#fff"; i.autocomplete = "tel"; }
+  w.appendChild(i); nameBox.appendChild(w); return i;
+};
+var nameIn = mk("성함", 10, "text", "예: 홍길동");
+var roleIn = mk("직함", 10, "text", "예: 국제교류처 팀장");
+var telIn = mk("연락처", 13, "tel", "예: 010-1234-5678", "tel");
 form.appendChild(nameBox);
 
 var err = document.createElement("p"); err.className = "err"; err.setAttribute("role", "alert");
@@ -142,7 +151,8 @@ form.appendChild(err); form.appendChild(btn);
 form.addEventListener("submit", function (ev) {
   ev.preventDefault();
   err.textContent = "";
-  var d = { group: GROUP, stay: STAY, name: nameIn.value.trim() };
+  var who = [nameIn.value.trim(), roleIn.value.trim(), telIn.value.trim()];
+  var d = { group: GROUP, stay: STAY, name: who.join(" / ") };
   var firstMissing = null;
   Q.forEach(function (q, i) {
     var n = i + 1, fs = document.getElementById("fs" + n);
@@ -154,9 +164,16 @@ form.addEventListener("submit", function (ev) {
     if (c && q.other && v === "기타") { var o = document.getElementById("q" + n + "other").value.trim(); if (o) v = "기타: " + o; }
     d["q" + n] = v;
   });
+  var whoBad = !who[0] || !who[1] || !/^[0-9+\-\s()]{9,13}$/.test(who[2]) || who[2].replace(/\D/g, "").length < 9;
+  document.getElementById("fsWho").classList.toggle("missing", whoBad);
   if (firstMissing) {
     err.textContent = "객관식 문항을 모두 골라 주세요.";
     firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  if (whoBad) {
+    err.textContent = "인솔자 성함·직함·연락처를 모두 적어 주세요. 연락처는 숫자 9자리 이상이에요.";
+    document.getElementById("fsWho").scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
   btn.disabled = true; btn.textContent = "보내는 중…";
