@@ -35,7 +35,7 @@ legend .no { font-family: var(--latin); color: var(--accent); margin-right: 8px;
 .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .opt input[type=text] { width: auto; flex: 1; min-height: 34px; height: 34px; }
 .section { font: 500 12px/1 var(--latin); letter-spacing: .16em; color: var(--ink40); margin: 18px 0 2px; }
-textarea, input[type=text] { width: 100%; padding: 11px 13px; border: 1px solid var(--rule); border-radius: 6px; font: 400 16px/1.6 var(--body); color: var(--ink); background: #fff; }
+textarea, input[type=text], input[type=tel] { width: 100%; padding: 11px 13px; border: 1px solid var(--rule); border-radius: 6px; font: 400 16px/1.6 var(--body); color: var(--ink); background: #fff; }
 textarea { clear: both; display: block; min-height: 130px; resize: vertical; }
 textarea:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hint { clear: both; color: var(--ink70); font-size: 13px; margin: -6px 0 10px; }
@@ -128,9 +128,18 @@ Q.forEach(function (q, i) {
 });
 
 var nameBox = document.createElement("fieldset");
-nameBox.innerHTML = '<legend>응답자 성함 <span style="color:var(--ink40);font-weight:400;font-size:13px">(선택)</span></legend>';
-var nameIn = document.createElement("input"); nameIn.type = "text"; nameIn.name = "name"; nameIn.maxLength = 40; nameIn.style.clear = "both";
-nameBox.appendChild(nameIn);
+nameBox.innerHTML = '<legend>경품 응모 <span style="color:var(--ink40);font-weight:400;font-size:13px">(선택)</span></legend>'
+  + '<p style="margin:0 0 10px;font-size:13px;color:var(--ink70)">경품 응모를 원하시는 분만 성함과 전화번호를 적어 주세요. 당첨 안내에만 쓰고, 추첨이 끝나면 지웁니다.</p>';
+var nameIn = document.createElement("input"); nameIn.type = "text"; nameIn.name = "name"; nameIn.maxLength = 20; nameIn.style.clear = "both";
+nameIn.placeholder = "응모자 성함 (응모하실 분만 입력해 주세요)"; nameIn.autocomplete = "name";
+var phoneIn = document.createElement("input"); phoneIn.type = "tel"; phoneIn.name = "phone"; phoneIn.maxLength = 13; phoneIn.inputMode = "numeric";
+phoneIn.placeholder = "응모자 전화번호 (응모하실 분만 입력, 예: 010-1234-5678)"; phoneIn.autocomplete = "tel"; phoneIn.style.marginTop = "8px";
+var agreeLb = document.createElement("label"); agreeLb.className = "opt"; agreeLb.style.marginTop = "10px";
+var agreeIn = document.createElement("input"); agreeIn.type = "checkbox"; agreeIn.name = "agree";
+agreeLb.appendChild(agreeIn);
+var agreeTx = document.createElement("span"); agreeTx.textContent = "경품 응모와 당첨 안내를 위한 성함·전화번호 수집에 동의합니다. (추첨 후 파기)";
+agreeLb.appendChild(agreeTx);
+nameBox.appendChild(nameIn); nameBox.appendChild(phoneIn); nameBox.appendChild(agreeLb);
 form.appendChild(nameBox);
 
 var err = document.createElement("p"); err.className = "err"; err.setAttribute("role", "alert");
@@ -140,7 +149,11 @@ form.appendChild(err); form.appendChild(btn);
 form.addEventListener("submit", function (ev) {
   ev.preventDefault();
   err.textContent = "";
-  var d = { kind: "guest", group: GROUP, stay: STAY, name: nameIn.value.trim() };
+  var phone = phoneIn.value.replace(/[^0-9]/g, "");
+  if (phone && !/^01[0-9]{8,9}$/.test(phone)) { err.textContent = "전화번호를 다시 확인해 주세요. (예: 010-1234-5678)"; phoneIn.focus(); return; }
+  if ((phone || nameIn.value.trim()) && !agreeIn.checked) { err.textContent = "경품 응모를 하시려면 개인정보 수집에 동의해 주세요."; agreeIn.focus(); return; }
+  if (phone) phone = phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+  var d = { kind: "guest", group: GROUP, stay: STAY, name: [nameIn.value.trim(), phone].filter(Boolean).join(" / ") };
   var firstMissing = null;
   Q.forEach(function (q, i) {
     var n = i + 1, fs = document.getElementById("fs" + n);
